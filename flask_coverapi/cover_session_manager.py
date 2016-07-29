@@ -1,0 +1,125 @@
+from flask import current_app, request, g
+
+from coverapi import CoverAPI, APIError, CoverSession as _CoverSession
+
+from .config import COVER_API_URL, COVER_COOKIE, MEMBER_STATUS_LID
+from .utils import _user_context_processor
+
+
+class CoverSessionManager(CoverAPI):
+    def __init__(self, *args, **kwargs):
+        flask_app = kwargs.pop('flask_app', None)
+
+        if flask_app:
+            url = kwargs.pop('url', flask_app.config.get('COVER_API_URL', COVER_API_URL))
+        else:
+            url = kwargs.pop('url', COVER_API_URL)
+        
+        super(CoverSessionManager, self).__init__(url, *args, **kwargs)
+
+        if flask_app:
+            self.init_app(flask_app, kwargs.pop('add_context_processor', True))
+    
+    def init_app(self, app, add_context_processor=True):
+        app.cover_session_manager = self
+
+        if add_context_processor:
+            app.context_processor(_user_context_processor)
+
+    def get_session(self, session_id=None):
+        if not session_id:
+            cover_cookie = current_app.config.get('COVER_COOKIE', COVER_COOKIE)
+            session_id = request.cookies.get(cover_cookie, 0)
+
+        session = g.get("_cover_session")
+        if session and not session.is_anonymous and session.session_id == session_id:
+            return session
+        
+        try:
+            response = self.request_json({
+                'method': 'session_get_member',
+                'session_id': session_id
+            })
+        except APIError as e:
+            g._cover_session = AnonymousSession()
+        else:
+            g._cover_session = CoverSession(self, session_id, response['result'])
+        finally:
+            return g._cover_session
+
+
+class CoverSession(_CoverSession):
+    def __init__(self, *args, **kwargs):
+        super(CoverSession, self).__init__(*args, **kwargs)
+        self._committees = {}
+
+    @property
+    def is_anonymous(self):
+        return False
+
+    @property
+    def is_authenticated(self):
+        return True
+  
+    @property
+    def is_member(self):
+        return self.user['type'] == MEMBER_STATUS_LID
+
+    @property
+    def is_admin(self):
+        admins = current_app.config.get('ADMINS')
+        if admins is None:
+            return False
+        if self.get_id() in admins:
+            return True
+        return self.in_committee(*admins)
+
+    @property
+    def full_name(self):
+        if self.user["tussenvoegsel"]:
+            return ' '.join([self.user["voornaam"], self.user["tussenvoegsel"], self.user["achternaam"]])
+        return ' '.join([self.user["voornaam"], self.user["achternaam"]])
+
+    @property
+    def committees(self):
+        if not self._committees:
+            response = self.api.request_json({
+                    'method': 'get_committees',
+                    'member_id': self.get_id()
+                })
+            self._committees = response['result']
+        return self._committees
+
+    def get_id(self):
+        return self.user['id']
+
+    def in_committee(self, *args):
+        for committee in args:
+            if committee in self.committees:
+                return True
+        return False
+
+
+class AnonymousSession(object):
+    @property
+    def is_anonymous(self):
+        return True
+
+    @property
+    def is_authenticated(self):
+        return False
+  
+    @property
+    def is_member(self):
+        return False
+
+    @property
+    def is_admin(self):
+        return False
+
+    @property
+    def committees(self):
+        return {}
+
+    def get_id(self):
+        return
