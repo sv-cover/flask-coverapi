@@ -44,8 +44,8 @@ class CoverSessionManager(CoverAPI):
             g._cover_session = AnonymousSession()
         else:
             g._cover_session = CoverSession(self, session_id, response['result'])
-        finally:
-            return g._cover_session
+        
+        return g._cover_session
 
 
 class CoverSession(_CoverSession):
