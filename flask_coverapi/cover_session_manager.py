@@ -82,13 +82,7 @@ class CoverSession(_CoverSession):
 
     @property
     def committees(self):
-        if not self._committees:
-            response = self.api.request_json({
-                    'method': 'get_committees',
-                    'member_id': self.get_id()
-                })
-            self._committees = response['result']
-        return self._committees
+        return self.user['committees'].keys()
 
     def get_id(self):
         return self.user['id']
