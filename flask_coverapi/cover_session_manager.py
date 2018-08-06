@@ -8,6 +8,9 @@ from .utils import _user_context_processor
 
 class CoverSessionManager(CoverAPI):
     def __init__(self, *args, **kwargs):
+        self.anonymous_class = AnonymousSession
+        self.session_class = CoverSession
+
         flask_app = kwargs.pop('flask_app', None)
 
         if flask_app:
@@ -41,11 +44,11 @@ class CoverSessionManager(CoverAPI):
                 'session_id': session_id
             })
         except APIError as e:
-            g._cover_session = AnonymousSession()
+            g._cover_session = self.anonymous_class()
         else:
-            g._cover_session = CoverSession(self, session_id, response['result'])
-        
-        return g._cover_session
+            g._cover_session = self.session_class(self, session_id, response['result'])
+        finally:
+            return g._cover_session
 
 
 class CoverSession(_CoverSession):
@@ -82,7 +85,13 @@ class CoverSession(_CoverSession):
 
     @property
     def committees(self):
-        return self.user['committees'].keys()
+        if not self._committees:
+            response = self.api.request_json({
+                    'method': 'get_committees',
+                    'member_id': self.get_id()
+                })
+            self._committees = response['result']
+        return self._committees
 
     def get_id(self):
         return self.user['id']
