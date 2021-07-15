@@ -1,5 +1,5 @@
 from functools import wraps
-from urlparse import urlparse, urlunparse
+from urllib.parse import urlparse, urlunparse
 
 from flask import current_app, redirect, request, abort, has_request_context
 
@@ -7,6 +7,7 @@ from werkzeug.local import LocalProxy
 from werkzeug.urls import url_decode, url_encode
 
 from .config import COVER_LOGIN_URL, COVER_LOGOUT_URL
+
 
 current_user = LocalProxy(lambda: _get_user())
 

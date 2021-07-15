@@ -2,7 +2,7 @@ from flask import current_app, request, g
 
 from coverapi import CoverAPI, APIError, CoverSession as _CoverSession
 
-from .config import COVER_API_URL, COVER_COOKIE, MEMBER_STATUS_LID
+from .config import COVER_ADMINS, COVER_API_URL, COVER_COOKIE, MEMBER_STATUS_LID
 from .utils import _user_context_processor
 
 
@@ -70,8 +70,8 @@ class CoverSession(_CoverSession):
 
     @property
     def is_admin(self):
-        admins = current_app.config.get('ADMINS')
-        if admins is None:
+        admins = current_app.config.get('COVER_ADMINS', COVER_ADMINS)
+        if not admins:
             return False
         if self.get_id() in admins:
             return True
@@ -93,14 +93,15 @@ class CoverSession(_CoverSession):
             self._committees = response['result']
         return self._committees
 
+    @property
+    def id(self):
+        return self.get_id()
+
     def get_id(self):
         return self.user['id']
 
     def in_committee(self, *args):
-        for committee in args:
-            if committee in self.committees:
-                return True
-        return False
+        return any(committee in self.committees for committee in args)
 
 
 class AnonymousSession(object):
@@ -124,5 +125,12 @@ class AnonymousSession(object):
     def committees(self):
         return {}
 
+    @property
+    def id(self):
+        return self.get_id()
+    
     def get_id(self):
-        return
+        return None
+
+    def in_committee(self, *args):
+        return False

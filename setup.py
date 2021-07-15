@@ -13,7 +13,7 @@ from setuptools import setup, find_packages
 
 setup(
     name='Flask-CoverAPI',
-    version='0.1',
+    version='1.0',
     author='Martijn Luinstra',
     author_email='martijnluinstra@gmail.com',
     description='Flask extension for CoverAPI',
@@ -22,7 +22,7 @@ setup(
     zip_safe=False,
     platforms='any',
     install_requires=[
-        'CoverAPI',
+        'CoverAPI@git+https://bitbucket.org/cover-webcie/coverapi.git@v0.1',
         'Flask>=0.8.0'
     ],
 )
