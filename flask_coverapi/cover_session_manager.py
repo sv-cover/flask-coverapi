@@ -66,10 +66,10 @@ class CoverSessionManager:
         return self.api.request(*args, **kwargs)
 
     def request_json(self, *args, **kwargs):
-        return self.api.request(*args, **kwargs)
+        return self.api.request_json(*args, **kwargs)
 
     def login(self, *args, **kwargs):
-        return self.api.request(*args, **kwargs)
+        return self.api.login(*args, **kwargs)
 
 
 class CoverSession(_CoverSession):
