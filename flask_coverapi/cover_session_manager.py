@@ -6,28 +6,40 @@ from .config import COVER_ADMINS, COVER_API_URL, COVER_COOKIE, MEMBER_STATUS_LID
 from .utils import _user_context_processor
 
 
-class CoverSessionManager(CoverAPI):
-    def __init__(self, *args, **kwargs):
+class CoverSessionManager:
+    def __init__(self, **kwargs):
         self.anonymous_class = AnonymousSession
         self.session_class = CoverSession
+        self._api = None
 
         flask_app = kwargs.pop('flask_app', None)
-
-        if flask_app:
-            url = kwargs.pop('url', flask_app.config.get('COVER_API_URL', COVER_API_URL))
-        else:
-            url = kwargs.pop('url', COVER_API_URL)
+        add_context_processor = kwargs.pop('add_context_processor', True)
         
-        super(CoverSessionManager, self).__init__(url, *args, **kwargs)
+        self._api_kwargs = kwargs
 
         if flask_app:
-            self.init_app(flask_app, kwargs.pop('add_context_processor', True))
-    
+            self.init_app(flask_app, add_context_processor)
+
     def init_app(self, app, add_context_processor=True):
         app.cover_session_manager = self
 
+        self._api = self.init_api(app)
+
         if add_context_processor:
             app.context_processor(_user_context_processor)
+
+    def init_api(self, app):
+        kwargs = self._api_kwargs
+        url = kwargs.pop('url', app.config.get('COVER_API_URL', COVER_API_URL))
+        app = kwargs.pop('app', app.config['COVER_APP'])
+        secret = kwargs.pop('app', app.config['COVER_SECRET'])
+        return CoverAPI(url, **kwargs)
+
+    @property
+    def api(self):
+        if not self._api:
+            self._api = self.init_api(current_app)
+        return self._api
 
     def get_session(self, session_id=None):
         if not session_id:
@@ -50,10 +62,19 @@ class CoverSessionManager(CoverAPI):
         finally:
             return g._cover_session
 
+    def request(self, *args, **kwargs):
+        return self.api.request(*args, **kwargs)
+
+    def request_json(self, *args, **kwargs):
+        return self.api.request(*args, **kwargs)
+
+    def login(self, *args, **kwargs):
+        return self.api.request(*args, **kwargs)
+
 
 class CoverSession(_CoverSession):
     def __init__(self, *args, **kwargs):
-        super(CoverSession, self).__init__(*args, **kwargs)
+        super().__init__(*args, **kwargs)
         self._committees = {}
 
     @property
