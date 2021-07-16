@@ -73,10 +73,6 @@ class CoverSessionManager:
 
 
 class CoverSession(_CoverSession):
-    def __init__(self, *args, **kwargs):
-        super().__init__(*args, **kwargs)
-        self._committees = {}
-
     @property
     def is_anonymous(self):
         return False
@@ -106,13 +102,7 @@ class CoverSession(_CoverSession):
 
     @property
     def committees(self):
-        if not self._committees:
-            response = self.api.request_json({
-                    'method': 'get_committees',
-                    'member_id': self.get_id()
-                })
-            self._committees = response['result']
-        return self._committees
+        return self.user['committees'].keys()
 
     @property
     def id(self):
