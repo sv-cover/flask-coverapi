@@ -59,8 +59,7 @@ class CoverSessionManager:
             g._cover_session = self.anonymous_class()
         else:
             g._cover_session = self.session_class(self, session_id, response['result'])
-        finally:
-            return g._cover_session
+        return g._cover_session
 
     def request(self, *args, **kwargs):
         return self.api.request(*args, **kwargs)
