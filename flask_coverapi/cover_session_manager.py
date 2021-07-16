@@ -28,11 +28,11 @@ class CoverSessionManager:
         if add_context_processor:
             app.context_processor(_user_context_processor)
 
-    def init_api(self, app):
+    def init_api(self, flask_app):
         kwargs = self._api_kwargs
-        url = kwargs.pop('url', app.config.get('COVER_API_URL', COVER_API_URL))
-        app = kwargs.pop('app', app.config['COVER_APP'])
-        secret = kwargs.pop('app', app.config['COVER_SECRET'])
+        url = kwargs.pop('url', flask_app.config.get('COVER_API_URL', COVER_API_URL))
+        app = kwargs.pop('app', flask_app.config['COVER_APP'])
+        secret = kwargs.pop('app', flask_app.config['COVER_SECRET'])
         return CoverAPI(url, **kwargs)
 
     @property
