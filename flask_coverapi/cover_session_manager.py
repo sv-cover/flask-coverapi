@@ -33,7 +33,7 @@ class CoverSessionManager:
         url = kwargs.pop('url', flask_app.config.get('COVER_API_URL', COVER_API_URL))
         app = kwargs.pop('app', flask_app.config['COVER_APP'])
         secret = kwargs.pop('app', flask_app.config['COVER_SECRET'])
-        return CoverAPI(url, **kwargs)
+        return CoverAPI(url, app, secret, **kwargs)
 
     @property
     def api(self):
