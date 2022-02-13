@@ -104,7 +104,7 @@ class CoverSession(_CoverSession):
         try:
             return self.user['committees'].keys()
         except AttributeError:
-            if is_instance(self.user['committees'], list):
+            if isinstance(self.user['committees'], list):
                 return self.user['committees']
             return []
 
