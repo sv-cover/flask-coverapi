@@ -67,15 +67,17 @@ def admin_required(func):
     return decorated_view
 
 
-def committee_required(func, **committees):
-    @wraps(func)
-    def decorated_view(*args, **kwargs):
-        if not current_user.is_authenticated:
-            return redirect(login_url())
-        if not current_user.in_committee(committees):
-            abort(403)
-        return func(*args, **kwargs)
-    return decorated_view
+def committee_required(**committees):
+    def impl(func):
+        @wraps(func)
+        def decorated_view(*args, **kwargs):
+            if not current_user.is_authenticated:
+                return redirect(login_url())
+            if not current_user.in_committee(committees):
+                abort(403)
+            return func(*args, **kwargs)
+        return decorated_view
+    return impl
 
 
 def _get_user():
