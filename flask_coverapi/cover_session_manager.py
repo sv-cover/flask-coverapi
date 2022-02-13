@@ -101,7 +101,12 @@ class CoverSession(_CoverSession):
 
     @property
     def committees(self):
-        return self.user['committees'].keys()
+        try:
+            return self.user['committees'].keys()
+        except AttributeError:
+            if is_instance(self.user['committees'], list):
+                return self.user['committees']
+            return []
 
     @property
     def id(self):
@@ -133,7 +138,7 @@ class AnonymousSession(object):
 
     @property
     def committees(self):
-        return {}
+        return []
 
     @property
     def id(self):
