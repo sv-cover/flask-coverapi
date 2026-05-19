@@ -22,7 +22,7 @@ setup(
     zip_safe=False,
     platforms='any',
     install_requires=[
-        'CoverAPI@git+https://bitbucket.org/cover-webcie/coverapi.git@v0.1',
+        'CoverAPI@git+https://github.com/sv-cover/coverapi.git@v0.1',
         'Flask>=0.8.0'
     ],
 )
